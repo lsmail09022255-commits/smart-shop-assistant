@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مساعد المحل الذكي</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f3f7f6;color:#12312d;padding-bottom:86px}
+header{background:#0f766e;color:#fff;padding:22px 18px;border-radius:0 0 26px 26px}h1{margin:0;font-size:28px}header p{margin:6px 0 0;opacity:.92;line-height:1.7}
+main{padding:16px;max-width:760px;margin:auto}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}.card{background:#fff;border-radius:20px;padding:16px;box-shadow:0 8px 24px rgba(15,118,110,.10);margin-bottom:12px}
+.num{font-size:30px;font-weight:800;color:#0f766e}.label{color:#5b716d;margin-top:4px}h2{margin:4px 0 14px;font-size:22px}
+input,select,textarea{width:100%;padding:14px;border:1px solid #cbdad7;border-radius:14px;font:inherit;margin:6px 0 10px;background:#fff}textarea{min-height:130px;line-height:1.8}
+button{border:0;border-radius:14px;padding:14px 16px;font:inherit;font-weight:700;background:#0f766e;color:#fff;cursor:pointer;width:100%}button.secondary{background:#e6f2f0;color:#0f766e}button.danger{background:#fee2e2;color:#991b1b}
+.item{display:flex;justify-content:space-between;gap:12px;align-items:center;border-bottom:1px solid #e5eeee;padding:12px 0}.item:last-child{border-bottom:0}.small{color:#647a76;font-size:14px;line-height:1.7}.badge{background:#ccfbf1;color:#115e59;padding:4px 10px;border-radius:999px;font-size:13px;white-space:nowrap}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #dce8e5;display:grid;grid-template-columns:repeat(4,1fr);padding:8px env(safe-area-inset-bottom)}nav button{background:transparent;color:#45625d;padding:10px 4px;border-radius:12px}nav button.active{background:#ccfbf1;color:#0f766e}
+section{display:none}section.active{display:block}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:520px){.grid{grid-template-columns:1fr 1fr}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header><h1>مساعد المحل الذكي</h1><p id="shopLine">نظّم منتجاتك وطلباتك واكتب ردوداً ومنشورات جاهزة.</p></header>
+<main>
+<section id="home" class="active">
+<div class="grid">
+<div class="card"><div class="num" id="sales">0</div><div class="label">مبيعات الطلبات المؤكدة</div></div>
+<div class="card"><div class="num" id="ordersCount">0</div><div class="label">عدد الطلبات</div></div>
+<div class="card"><div class="num" id="productsCount">0</div><div class="label">عدد المنتجات</div></div>
+<div class="card"><div class="num" id="lowStock">0</div><div class="label">منتجات مخزونها منخفض</div></div>
+</div>
+<div class="card"><h2>آخر الطلبات</h2><div id="recentOrders"></div></div>
+</section>
+
+<section id="products">
+<div class="card"><h2>إضافة منتج</h2>
+<input id="pName" placeholder="اسم المنتج">
+<div class="row"><input id="pPrice" type="number" min="0" step="0.01" placeholder="السعر"><input id="pStock" type="number" min="0" step="1" placeholder="المخزون"></div>
+<input id="pCategory" placeholder="التصنيف">
+<input id="pLink" placeholder="رابط المنتج أو رابط العمولة (اختياري)">
+<button onclick="addProduct()">حفظ المنتج</button></div>
+<div class="card"><h2>منتجاتي</h2><div id="productList"></div></div>
+</section>
+
+<section id="orders">
+<div class="card"><h2>طلب جديد</h2>
+<input id="oCustomer" placeholder="اسم الزبون">
+<input id="oPhone" placeholder="رقم الهاتف">
+<select id="oProduct"></select>
+<div class="row"><input id="oQty" type="number" min="1" value="1"><select id="oStatus"><option>جديد</option><option>مؤكد</option><option>تم التوصيل</option><option>ملغي</option></select></div>
+<button onclick="addOrder()">حفظ الطلب</button></div>
+<div class="card"><h2>الطلبات والزبائن</h2><div id="orderList"></div></div>
+</section>
+
+<section id="assistant">
+<div class="card"><h2>مساعد الكتابة</h2>
+<select id="aProduct"></select>
+<select id="aType"><option value="post">منشور فيسبوك / إنستغرام</option><option value="price">رد على سؤال السعر</option><option value="delivery">رد على سؤال التوصيل</option><option value="confirm">تأكيد طلب</option><option value="sorry">اعتذار مهذب</option></select>
+<button onclick="generateText()">اكتب النص</button>
+<textarea id="aOutput" placeholder="سيظهر النص هنا"></textarea>
+<div class="actions"><button class="secondary" onclick="copyText()">نسخ النص</button><button class="secondary" onclick="shareText()">مشاركة</button></div>
+<p class="small">راجع النص قبل إرساله أو نشره. إذا وُجد رابط عمولة سيُضاف إفصاح واضح تلقائياً.</p></div>
+<div class="card"><h2>إعدادات المحل</h2>
+<input id="sName" placeholder="اسم المحل">
+<div class="row"><input id="sCurrency" placeholder="العملة"><input id="sDelivery" type="number" min="0" step="0.01" placeholder="رسم التوصيل"></div>
+<input id="sHours" placeholder="ساعات العمل">
+<button onclick="saveSettings()">حفظ الإعدادات</button>
+<div class="actions"><button class="danger" onclick="resetDemo()">حذف البيانات التجريبية</button></div></div>
+</section>
+</main>
+<nav>
+<button class="active" onclick="show('home',this)">الرئيسية</button>
+<button onclick="show('products',this)">المنتجات</button>
+<button onclick="show('orders',this)">الطلبات</button>
+<button onclick="show('assistant',this)">المساعد</button>
+</nav>
+<script>
+const KEY='smartShopAssistantV1';
+let db=JSON.parse(localStorage.getItem(KEY)||'null');
+if(!db){db={settings:{name:'محل النور',currency:'€',delivery:3,hours:'9 صباحاً - 9 مساءً'},products:[
+{id:1,name:'سماعات بلوتوث',price:24.99,stock:12,category:'إلكترونيات',link:''},
+{id:2,name:'حقيبة ظهر عملية',price:34.5,stock:4,category:'حقائب',link:''},
+{id:3,name:'مصباح مكتب LED',price:18.75,stock:2,category:'المنزل',link:''}],
+orders:[{id:1,customer:'زبون تجريبي',phone:'',productId:1,qty:1,status:'جديد',total:27.99}]};save();}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+function money(n){return Number(n||0).toFixed(2)+' '+db.settings.currency}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function show(id,btn){document.querySelectorAll('section').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');render()}
+function productOptions(){return db.products.map(p=>`<option value="${p.id}">${esc(p.name)} - ${money(p.price)}</option>`).join('')||'<option value="">لا توجد منتجات</option>'}
+function render(){
+document.getElementById('shopLine').textContent=db.settings.name+' • '+db.settings.hours+' • التوصيل '+money(db.settings.delivery);
+const confirmed=db.orders.filter(o=>['مؤكد','تم التوصيل'].includes(o.status));
+document.getElementById('sales').textContent=money(confirmed.reduce((a,o)=>a+Number(o.total||0),0));
+document.getElementById('ordersCount').textContent=db.orders.length;
+document.getElementById('productsCount').textContent=db.products.length;
+document.getElementById('lowStock').textContent=db.products.filter(p=>p.stock<=3).length;
+document.getElementById('recentOrders').innerHTML=db.orders.slice(-5).reverse().map(orderHtml).join('')||'<p class="small">لا توجد طلبات بعد.</p>';
+document.getElementById('productList').innerHTML=db.products.map(p=>`<div class="item"><div><b>${esc(p.name)}</b><div class="small">${esc(p.category)} • المخزون ${p.stock}</div></div><div><span class="badge">${money(p.price)}</span><button class="danger" style="margin-top:8px;padding:8px" onclick="deleteProduct(${p.id})">حذف</button></div></div>`).join('')||'<p class="small">لا توجد منتجات بعد.</p>';
+document.getElementById('oProduct').innerHTML=productOptions();document.getElementById('aProduct').innerHTML=productOptions();
+document.getElementById('orderList').innerHTML=db.orders.slice().reverse().map(orderHtml).join('')||'<p class="small">لا توجد طلبات بعد.</p>';
+sName.value=db.settings.name;sCurrency.value=db.settings.currency;sDelivery.value=db.settings.delivery;sHours.value=db.settings.hours;
+}
+function orderHtml(o){const p=db.products.find(x=>x.id==o.productId);return `<div class="item"><div><b>${esc(o.customer)}</b><div class="small">${esc(p?p.name:'منتج محذوف')} × ${o.qty} • ${esc(o.phone)}</div></div><div><span class="badge">${esc(o.status)}</span><div class="small">${money(o.total)}</div></div></div>`}
+function addProduct(){if(!pName.value.trim())return alert('اكتب اسم المنتج');db.products.push({id:Date.now(),name:pName.value.trim(),price:Number(pPrice.value||0),stock:Number(pStock.value||0),category:pCategory.value.trim(),link:pLink.value.trim()});pName.value=pPrice.value=pStock.value=pCategory.value=pLink.value='';save();render()}
+function deleteProduct(id){if(confirm('حذف هذا المنتج؟')){db.products=db.products.filter(p=>p.id!==id);save();render()}}
+function addOrder(){const p=db.products.find(x=>x.id==oProduct.value);if(!p)return alert('أضف منتجاً أولاً');if(!oCustomer.value.trim())return alert('اكتب اسم الزبون');const qty=Math.max(1,Number(oQty.value||1));db.orders.push({id:Date.now(),customer:oCustomer.value.trim(),phone:oPhone.value.trim(),productId:p.id,qty,status:oStatus.value,total:p.price*qty+Number(db.settings.delivery||0)});if(oStatus.value!=='ملغي')p.stock=Math.max(0,p.stock-qty);oCustomer.value=oPhone.value='';save();render()}
+function generateText(){const p=db.products.find(x=>x.id==aProduct.value);if(!p)return alert('أضف منتجاً أولاً');const link=p.link?'\nرابط المنتج: '+p.link+'\nملاحظة: هذا رابط عمولة، وقد أحصل على عمولة عند الشراء منه دون تكلفة إضافية عليك.':'';
+let t='';if(aType.value==='post')t=`✨ ${p.name}\n\nمتوفر الآن في ${db.settings.name} بسعر ${money(p.price)}.\nالتوصيل: ${money(db.settings.delivery)} • ساعات العمل: ${db.settings.hours}\nللطلب أرسل رسالة خاصة.${link}\n\n#تسوق #منتجات #عروض`;
+if(aType.value==='price')t=`أهلاً بك 🌷\nسعر ${p.name} هو ${money(p.price)}، ورسم التوصيل ${money(db.settings.delivery)}.\nهل تريد تأكيد الطلب؟${link}`;
+if(aType.value==='delivery')t=`أهلاً بك 🌷\nنعم، التوصيل متوفر ورسمه ${money(db.settings.delivery)}.\nأرسل الاسم ورقم الهاتف والعنوان لتأكيد طلب ${p.name}.`;
+if(aType.value==='confirm')t=`تم استلام طلبك بنجاح ✅\nالمنتج: ${p.name}\nالسعر: ${money(p.price)} + توصيل ${money(db.settings.delivery)}\nسنتواصل معك قبل الإرسال. شكراً لثقتك بـ${db.settings.name}.`;
+if(aType.value==='sorry')t=`نعتذر منك عن التأخير 🌷\nطلبك مهم لنا، وسنتابع حالته ونرد عليك بأسرع وقت. شكراً لصبرك وثقتك بـ${db.settings.name}.`;
+aOutput.value=t}
+async function copyText(){await navigator.clipboard.writeText(aOutput.value);alert('تم نسخ النص')}
+async function shareText(){if(navigator.share)await navigator.share({text:aOutput.value});else copyText()}
+function saveSettings(){db.settings={name:sName.value.trim()||'محلي',currency:sCurrency.value.trim()||'€',delivery:Number(sDelivery.value||0),hours:sHours.value.trim()};save();render();alert('تم حفظ الإعدادات')}
+function resetDemo(){if(confirm('حذف كل البيانات التجريبية؟')){db.products=[];db.orders=[];save();render()}}
+render();
+</script>
+</body>
+</html>
