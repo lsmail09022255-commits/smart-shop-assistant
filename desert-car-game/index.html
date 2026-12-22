@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>لعبة سيارات تويوتا الصحراوية — هجولة</title>
+<link rel="stylesheet" href="src/style.css">
+<script type="importmap">{"imports":{"three":"https://unpkg.com/three@0.160.0/build/three.module.js"}}</script>
+</head>
+<body>
+<div id="hud">
+  <div id="title">🏜️ هجولة الصحراء</div>
+  <div id="stats"><span id="speed">0</span> كم/س · النقاط <span id="score">0</span> · <span id="drift"></span></div>
+  <button id="start">ابدأ القيادة</button>
+</div>
+<div id="touch">
+  <div class="side"><button data-k="left">◀</button><button data-k="right">▶</button></div>
+  <div class="side"><button data-k="drift" class="drift">تفحيط</button><button data-k="brake">فرامل</button><button data-k="gas" class="gas">بنزين</button></div>
+</div>
+<canvas id="game"></canvas>
+<script type="module" src="src/game.js"></script>
+</body>
+</html>
